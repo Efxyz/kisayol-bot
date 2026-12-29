@@ -1,0 +1,458 @@
+<Window x:Class="KisayolBot.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Kısayol Bot — Link &amp; Metin Yapıştırıcı"
+        Width="980"
+        Height="640"
+        MinWidth="840"
+        MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="#12151C"
+        Foreground="#F1F5F9"
+        FontFamily="Segoe UI">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Üst Bar -->
+        <Border Grid.Row="0"
+                Background="#1B202B"
+                BorderBrush="#2A3140"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="16,12"
+                Margin="0,0,0,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#243049" CornerRadius="9" Width="38" Height="38" Margin="0,0,12,0">
+                        <TextBlock Text="⚡" FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Kısayol Bot" FontSize="18" FontWeight="Bold" Foreground="#F8FAFC"/>
+                            <Border x:Name="StatusBadgeBorder"
+                                    Background="#163526"
+                                    BorderBrush="#22C55E"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Padding="10,3"
+                                    Margin="12,0,0,0"
+                                    VerticalAlignment="Center">
+                                <TextBlock x:Name="StatusBadgeText"
+                                           Text="● Aktif"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="#4ADE80"/>
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="Seçtiğiniz klavye veya mouse tuşuna basınca hedef metni/linki yapıştırır"
+                                   FontSize="12"
+                                   Foreground="#94A3B8"
+                                   Margin="0,2,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <CheckBox x:Name="StartWithWindowsCheckBox"
+                              Content="Bilgisayar açıldığında otomatik başlat"
+                              Margin="0,0,16,0"
+                              Click="StartWithWindowsCheckBox_Click"/>
+                    <CheckBox x:Name="PreserveClipboardCheckBox"
+                              Content="Önceki panoyu koru"
+                              Margin="0,0,16,0"
+                              Click="PreserveClipboardCheckBox_Click"/>
+                    <Button x:Name="PauseToggleButton"
+                            Content="Duraklat"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Click="PauseToggleButton_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Orta Alan: Sol Liste + Sağ Form -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.18*"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="0.92*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Sol Panel: Kayıtlı Kısayollar -->
+            <Border Grid.Column="0"
+                    Background="#1B202B"
+                    BorderBrush="#2A3140"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="16">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                        <TextBlock Text="Kayıtlı Kısayollar"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   Foreground="#F8FAFC"
+                                   VerticalAlignment="Center"/>
+                        <Border DockPanel.Dock="Right"
+                                Background="#242B3A"
+                                CornerRadius="10"
+                                Padding="9,3"
+                                HorizontalAlignment="Right">
+                            <TextBlock x:Name="ShortcutCountText"
+                                       Text="0 adet"
+                                       FontSize="12"
+                                       Foreground="#CBD5E1"/>
+                        </Border>
+                    </DockPanel>
+
+                    <Grid Grid.Row="1">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <ItemsControl x:Name="ShortcutsItemsControl">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#141821"
+                                                BorderBrush="#262E3F"
+                                                BorderThickness="1"
+                                                CornerRadius="10"
+                                                Padding="12"
+                                                Margin="0,0,0,9">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <CheckBox Grid.Column="0"
+                                                          IsChecked="{Binding Enabled, Mode=TwoWay}"
+                                                          Click="ShortcutEnabledCheckBox_Click"
+                                                          Tag="{Binding Id}"
+                                                          VerticalAlignment="Center"
+                                                          Margin="0,0,10,0"
+                                                          ToolTip="Kısayolu aktif/pasif yap"/>
+
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                                        <Border Background="#20314D"
+                                                                BorderBrush="#365A94"
+                                                                BorderThickness="1"
+                                                                CornerRadius="6"
+                                                                Padding="8,3"
+                                                                Margin="0,0,8,0">
+                                                            <TextBlock Text="{Binding TriggerDisplay}"
+                                                                       FontSize="12"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="#93C5FD"/>
+                                                        </Border>
+
+                                                        <Border Background="{Binding EnterBadgeBackground}"
+                                                                BorderBrush="{Binding EnterBadgeBorder}"
+                                                                BorderThickness="1"
+                                                                CornerRadius="6"
+                                                                Padding="8,3"
+                                                                Margin="0,0,8,0">
+                                                            <TextBlock Text="{Binding EnterBadgeText}"
+                                                                       FontSize="11.5"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="{Binding EnterBadgeForeground}"/>
+                                                        </Border>
+
+                                                        <Border Background="#2B2147"
+                                                                BorderBrush="#6D4AFF"
+                                                                BorderThickness="1"
+                                                                CornerRadius="6"
+                                                                Padding="8,3"
+                                                                Margin="0,0,8,0"
+                                                                Visibility="{Binding RandomBadgeVisibility}">
+                                                            <TextBlock Text="{Binding RandomBadgeText}"
+                                                                       FontSize="11.5"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="#C4B5FD"/>
+                                                        </Border>
+
+                                                        <TextBlock Text="{Binding DisplayTitle}"
+                                                                   FontSize="12.5"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="#E2E8F0"
+                                                                   VerticalAlignment="Center"
+                                                                   TextTrimming="CharacterEllipsis"/>
+                                                    </StackPanel>
+
+                                                    <TextBlock Text="{Binding TextPreview}"
+                                                               FontSize="12"
+                                                               Foreground="#94A3B8"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               ToolTip="{Binding FullText}"/>
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Button Content="Düzenle"
+                                                            Style="{StaticResource SecondaryButtonStyle}"
+                                                            Padding="10,5"
+                                                            Margin="0,0,6,0"
+                                                            Tag="{Binding Id}"
+                                                            Click="EditShortcutButton_Click"/>
+                                                    <Button Content="Sil"
+                                                            Style="{StaticResource DangerButtonStyle}"
+                                                            Tag="{Binding Id}"
+                                                            Click="DeleteShortcutButton_Click"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <Border x:Name="EmptyStateBorder"
+                                Background="#151A24"
+                                BorderBrush="#262E3F"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="24"
+                                VerticalAlignment="Center"
+                                Visibility="Collapsed">
+                            <StackPanel HorizontalAlignment="Center">
+                                <TextBlock Text="Henüz kısayol eklenmedi"
+                                           FontSize="15"
+                                           FontWeight="SemiBold"
+                                           Foreground="#E2E8F0"
+                                           HorizontalAlignment="Center"
+                                           Margin="0,0,0,6"/>
+                                <TextBlock Text="Sağ taraftaki formdan &quot;Tuş Yakala&quot;ya tıklayıp klavye veya mouse tuşu seçin, linkinizi yazın ve kaydedin."
+                                           FontSize="12.5"
+                                           Foreground="#94A3B8"
+                                           TextWrapping="Wrap"
+                                           TextAlignment="Center"
+                                           MaxWidth="340"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Sağ Panel: Ekle / Düzenle Formu -->
+            <Border Grid.Column="2"
+                    Background="#1B202B"
+                    BorderBrush="#2A3140"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="16">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock x:Name="FormHeaderText"
+                                   Text="Yeni Kısayol Ekle"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   Foreground="#F8FAFC"
+                                   Margin="0,0,0,14"/>
+
+                        <TextBlock Text="Kısayol Adı (isteğe bağlı)"
+                                   FontSize="12"
+                                   Foreground="#CBD5E1"
+                                   Margin="0,0,0,5"/>
+                        <TextBox x:Name="ShortcutNameTextBox"
+                                 Style="{StaticResource DarkTextBoxStyle}"
+                                 Margin="0,0,0,12"/>
+
+                        <TextBlock Text="Tetikleyici Tuş (Klavye veya Mouse)"
+                                   FontSize="12"
+                                   Foreground="#CBD5E1"
+                                   Margin="0,0,0,5"/>
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border x:Name="TriggerBoxBorder"
+                                    Grid.Column="0"
+                                    Background="#131720"
+                                    BorderBrush="#2E3648"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="10,8">
+                                <TextBlock x:Name="CapturedTriggerText"
+                                           Text="Henüz tuş seçilmedi"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           Foreground="#94A3B8"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </Border>
+
+                            <Button x:Name="CaptureTriggerButton"
+                                    Grid.Column="2"
+                                    Content="Tuş Yakala"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Click="CaptureTriggerButton_Click"/>
+                        </Grid>
+
+                        <TextBlock x:Name="TriggerHintText"
+                                   Text="Klavye tuşu, kombinasyon (ör. Ctrl+F8) veya Mouse orta/yan tuş (Mouse 4-5) seçebilirsiniz."
+                                   FontSize="11.5"
+                                   Foreground="#94A3B8"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,12"/>
+
+                        <Border Background="#171B27"
+                                BorderBrush="#313950"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="11,9"
+                                Margin="0,0,0,12">
+                            <StackPanel>
+                                <CheckBox x:Name="RandomModeCheckBox"
+                                          Content="Rastgelelik Modu (İnsan hızında &amp; Q klavye hatalı yaz)"
+                                          FontWeight="SemiBold"
+                                          Click="RandomModeCheckBox_Click"/>
+                                <StackPanel x:Name="RandomModeOptionsPanel"
+                                            Visibility="Collapsed"
+                                            Margin="22,8,0,0">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,8">
+                                        <TextBlock Text="Aynı cümle için bekleme:"
+                                                   FontSize="12"
+                                                   Foreground="#CBD5E1"
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,0,8,0"/>
+                                        <TextBox x:Name="RepeatCooldownTextBox"
+                                                 Style="{StaticResource DarkTextBoxStyle}"
+                                                 Text="10"
+                                                 Width="56"
+                                                 Padding="8,4"
+                                                 FontSize="12.5"
+                                                 TextChanged="RepeatCooldownTextBox_TextChanged"/>
+                                        <TextBlock Text="yazı"
+                                                   FontSize="12"
+                                                   Foreground="#CBD5E1"
+                                                   VerticalAlignment="Center"
+                                                   Margin="8,0,0,0"/>
+                                    </StackPanel>
+                                    <CheckBox x:Name="HumanTyposCheckBox"
+                                              Content="Türkçe Q yakın tuş hataları yap (çok hatalıysa silip tekrar yaz)"
+                                              IsChecked="True"
+                                              FontSize="12"
+                                              Margin="0,0,0,6"/>
+                                    <TextBlock x:Name="RandomSentenceCountText"
+                                               Text="0 cümle • Tam rastgelelik için en az 12 cümle önerilir"
+                                               FontSize="11.5"
+                                               Foreground="#A5B4FC"
+                                               TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock x:Name="TextFieldLabel"
+                                   Text="Yapıştırılacak Link veya Metin"
+                                   FontSize="12"
+                                   Foreground="#CBD5E1"
+                                   Margin="0,0,0,5"/>
+                        <TextBox x:Name="ShortcutTextTextBox"
+                                 Style="{StaticResource DarkTextBoxStyle}"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto"
+                                 MinHeight="105"
+                                 MaxHeight="190"
+                                 TextChanged="ShortcutTextTextBox_TextChanged"
+                                 Margin="0,0,0,12"/>
+
+                        <Border Background="#141821"
+                                BorderBrush="#262E3F"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="11,9"
+                                Margin="0,0,0,10">
+                            <StackPanel>
+                                <CheckBox x:Name="PressEnterCheckBox"
+                                          Content="Yapıştırdıktan sonra Enter'a bas"
+                                          IsChecked="True"
+                                          FontWeight="SemiBold"/>
+                                <TextBlock Text="İşaretliyse yapıştırma sonrası otomatik Enter gönderir; işaretli değilse sadece yapıştırır."
+                                           FontSize="11.5"
+                                           Foreground="#94A3B8"
+                                           TextWrapping="Wrap"
+                                           Margin="22,3,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <CheckBox x:Name="ShortcutEnabledCheckBox"
+                                  Content="Bu kısayol aktif olsun"
+                                  IsChecked="True"
+                                  Margin="2,2,0,14"/>
+
+                        <TextBlock x:Name="FormErrorText"
+                                   Text=""
+                                   FontSize="12"
+                                   Foreground="#FCA5A5"
+                                   TextWrapping="Wrap"
+                                   Visibility="Collapsed"
+                                   Margin="0,0,0,10"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Button x:Name="SaveShortcutButton"
+                                    Grid.Column="0"
+                                    Content="Kısayol Ekle"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Click="SaveShortcutButton_Click"/>
+
+                            <Button x:Name="ClearFormButton"
+                                    Grid.Column="2"
+                                    Content="Temizle"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Click="ClearFormButton_Click"/>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Alt Durum Çubuğu -->
+        <Border Grid.Row="2"
+                Background="#1B202B"
+                BorderBrush="#2A3140"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="14,9"
+                Margin="0,14,0,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Arka Plana Gizle"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Margin="0,0,8,0"
+                            Click="MinimizeToTrayButton_Click"/>
+                    <Button Content="Botu Kapat (Çıkış)"
+                            Style="{StaticResource DangerButtonStyle}"
+                            Padding="12,7"
+                            Click="ExitAppButton_Click"/>
+                </StackPanel>
+
+                <TextBlock x:Name="BottomStatusText"
+                           Text="Bot hazır. Kısayollar arka planda dinleniyor."
+                           FontSize="12"
+                           Foreground="#94A3B8"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           Margin="0,0,12,0"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

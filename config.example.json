@@ -1,0 +1,57 @@
+{
+  "StartWithWindows": true,
+  "PreserveClipboard": true,
+  "Paused": false,
+  "PasteDelayMs": 35,
+  "EnterDelayMs": 50,
+  "ClipboardRestoreDelayMs": 160,
+  "Shortcuts": [
+    {
+      "Id": "example-1",
+      "Name": "Örnek Link (Enter ile)",
+      "Trigger": {
+        "Kind": "Keyboard",
+        "VirtualKey": 119,
+        "MouseButton": "None",
+        "Modifiers": 0
+      },
+      "Text": "https://example.com/ornek-link",
+      "PressEnter": true,
+      "Enabled": true
+    },
+    {
+      "Id": "example-2",
+      "Name": "Sadece Yapıştır (Enter olmadan)",
+      "Trigger": {
+        "Kind": "Mouse",
+        "VirtualKey": 0,
+        "MouseButton": "XButton1",
+        "Modifiers": 0
+      },
+      "Text": "https://example.com/sadece-yapistir",
+      "PressEnter": false,
+      "Enabled": true
+    },
+    {
+      "Id": "example-3",
+      "Name": "Rastgele Cümle (İnsan Hızında)",
+      "Trigger": {
+        "Kind": "Keyboard",
+        "VirtualKey": 120,
+        "MouseButton": "None",
+        "Modifiers": 0
+      },
+      "Text": "Merhaba, nasıl yardımcı olabilirim?",
+      "PressEnter": true,
+      "Enabled": true,
+      "RandomMode": true,
+      "RepeatCooldown": 10,
+      "HumanTyposEnabled": true,
+      "RandomSentences": [
+        "Merhaba, nasıl yardımcı olabilirim?",
+        "Selam, bugün nasılsınız?",
+        "Hemen bakıyorum, biraz bekler misiniz?"
+      ]
+    }
+  ]
+}
